@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quick Google Calendar Event</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 12px;
+      background: #111;
+      color: #eee;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 4px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #1c1c1c;
+      color: #eee;
+    }
+    textarea { resize: vertical; }
+
+    /* Make date/time picker icon white (Chrome/Edge/Safari) */
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(1.5);
+      opacity: 0.9;
+      cursor: pointer;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 14px;
+      font-size: 17px;
+      width: 100%;
+      border-radius: 8px;
+      border: none;
+      background: #00ff88;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #00cc6e; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    small { color: #aaa; }
+
+    /* Tag groups */
+    .tag-group {
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      background: #151515;
+    }
+    .tag-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 12px 0 0;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tag-group input[type="checkbox"],
+    .tag-group input[type="radio"] {
+      width: auto;
+      margin: 0;
+      transform: translateY(1px);
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #aaa;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Add Calendar Event</h1>
+
+  <form id="evtForm">
+    <label>Import from Facebook/ICS (optional)</label>
+    <input id="icsFile" type="file" accept=".ics,text/calendar" />
+    <small>Download “Add to Calendar/Export” from the event page, then upload the .ics here to auto-fill.</small>
+
+    <label>Title</label>
+    <input id="title" placeholder="Event name" required />
+
+    <label>City</label>
+    <div id="cities" class="tag-group">
+      <label><input type="radio" name="city" value="" checked> (No city tag)</label>
+      <label><input type="radio" name="city" value="PHX: "> Phoenix</label>
+      <label><input type="radio" name="city" value="TU: "> Tucson</label>
+      <label><input type="radio" name="city" value="YU: "> Yuma</label>
+      <label><input type="radio" name="city" value="FL: "> Flagstaff</label>
+      <label><input type="radio" name="city" value="PS: "> Palm Springs</label>
+      <div class="hint">City tags go first in the title (e.g., <strong>[PHX]</strong>).</div>
+    </div>
+
+    <label>Genres / Scene</label>
+    <div id="tags" class="tag-group">
+      <label><input type="checkbox" value="[EDM]"> EDM</label>
+      <label><input type="checkbox" value="[GOTH]"> GOTH</label>
+      <label><input type="checkbox" value="[DARK]"> DARK</label>
+      <label><input type="checkbox" value="[PUNK]"> PUNK</label>
+      <label><input type="checkbox" value="[METAL]"> METAL</label>
+      <label><input type="checkbox" value="[ROCK]"> ROCK</label>
+      <label><input type="checkbox" value="[EMO]"> EMO</label>      
+      <label><input type="checkbox" value="[MKT]"> MKT</label>      
+      <label><input type="checkbox" value="[COM]"> COM</label>      
+      <label><input type="checkbox" value="[LGBTQ]"> LGBTQ+</label>
+      <div class="hint">These are added to the title like <strong>[GOTH] [LGBTQ]</strong> and also written into the description.</div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Start (local)</label>
+        <input id="start" type="datetime-local" required />
+      </div>
+      <div>
+        <label>End (local)</label>
+        <input id="end" type="datetime-local" required />
+      </div>
+    </div>
+
+    <label>Location</label>
+    <input id="location" placeholder="Venue / address" />
+
+    <label>Event link (URL)</label>
+    <input id="link" type="url" placeholder="https://..." />
+
+    <label>Description / notes</label>
+    <textarea id="notes" rows="4" placeholder="Optional"></textarea>
+
+    <label>Time zone</label>
+    <input id="tz" value="America/Phoenix" />
+    <small>Example: America/Phoenix, America/Los_Angeles, America/New_York</small>
+
+    <button type="submit">Open pre-filled Google Calendar event</button>
+  </form>
+
+  <script>
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function setDefaultTimes() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = pad(now.getMonth() + 1);
+      const dd = pad(now.getDate());
+
+      // Default: 9:00pm to 11:59pm (today)
+      document.getElementById('start').value = `${yyyy}-${mm}-${dd}T21:00`;
+      document.getElementById('end').value   = `${yyyy}-${mm}-${dd}T23:59`;
+    }
+
+    function toGCalDateTime(dtLocal) {
+      // dtLocal comes from datetime-local (YYYY-MM-DDTHH:mm)
+      const d = new Date(dtLocal);
+      return (
+        d.getFullYear() +
+        pad(d.getMonth() + 1) +
+        pad(d.getDate()) + 'T' +
+        pad(d.getHours()) +
+        pad(d.getMinutes()) +
+        '00'
+      );
+    }
+
+    function getSelectedCityTag() {
+      const city = document.querySelector('#cities input[name="city"]:checked');
+      return city ? city.value : '';
+    }
+
+    function getSelectedGenreTags() {
+      const checked = document.querySelectorAll('#tags input[type="checkbox"]:checked');
+      return Array.from(checked).map(cb => cb.value).join(' ');
+    }
+
+    setDefaultTimes();
+
+    document.getElementById('evtForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const titleRaw = document.getElementById('title').value.trim();
+      const start = document.getElementById('start').value;
+      const end = document.getElementById('end').value;
+      const location = document.getElementById('location').value.trim();
+      const link = document.getElementById('link').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+      const tz = document.getElementById('tz').value.trim() || 'America/Phoenix';
+
+      if (!titleRaw || !start || !end) return;
+
+      const cityTag = getSelectedCityTag();        // e.g. [PHOENIX]
+      const genreTags = getSelectedGenreTags();    // e.g. [GOTH] [LGBTQ]
+      const allTags = [cityTag, genreTags].filter(Boolean).join(' ').trim();
+
+      const finalTitle = allTags ? `${allTags} ${titleRaw}` : titleRaw;
+
+      const dates = `${toGCalDateTime(start)}/${toGCalDateTime(end)}`;
+
+      // Description/details
+      const detailsParts = [];
+      if (allTags) detailsParts.push(`Tags: ${allTags}`);
+      if (link) detailsParts.push(`Event link: ${link}`);
+      if (notes) detailsParts.push('', notes);
+
+      const url = new URL('https://calendar.google.com/calendar/render');
+      url.searchParams.set('action', 'TEMPLATE');
+      url.searchParams.set('text', finalTitle);
+      url.searchParams.set('dates', dates);
+      if (location) url.searchParams.set('location', location);
+      if (detailsParts.length) url.searchParams.set('details', detailsParts.join('\n'));
+      url.searchParams.set('ctz', tz);
+
+      window.open(url.toString(), '_blank', 'noopener,noreferrer');
+    });
+
+      function unfoldIcsLines(text) {
+    // ICS lines can be folded: newline + space means continuation
+    return text.replace(/\r?\n[ \t]/g, '');
+  }
+
+  function getIcsValue(text, key) {
+    // Matches lines like: KEY:VALUE or KEY;PARAM=...:VALUE
+    const re = new RegExp(`^${key}(?:;[^:]*)?:(.*)$`, 'mi');
+    const m = text.match(re);
+    return m ? m[1].trim() : '';
+  }
+
+  function parseIcsDateToDatetimeLocal(val) {
+    // Handles:
+    //  - 20260201T210000Z
+    //  - 20260201T210000
+    //  - 20260201 (all-day; we’ll set 00:00)
+    if (!val) return '';
+
+    const isDateOnly = /^\d{8}$/.test(val);
+    let year = val.slice(0, 4), mon = val.slice(4, 6), day = val.slice(6, 8);
+
+    if (isDateOnly) return `${year}-${mon}-${day}T00:00`;
+
+    const hour = val.slice(9, 11) || '00';
+    const min  = val.slice(11, 13) || '00';
+
+    // If it ends with Z, treat as UTC and convert to local for datetime-local
+    if (val.endsWith('Z')) {
+      const sec = val.slice(13, 15) || '00';
+      const d = new Date(`${year}-${mon}-${day}T${hour}:${min}:${sec}Z`);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+    }
+
+    return `${year}-${mon}-${day}T${hour}:${min}`;
+  }
+
+  function extractFirstUrl(text) {
+    const m = text.match(/https?:\/\/\S+/i);
+    return m ? m[0].replace(/[)>.,]+$/, '') : '';
+  }
+
+  document.getElementById('icsFile').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const raw = await file.text();
+    const text = unfoldIcsLines(raw);
+
+    const summary = getIcsValue(text, 'SUMMARY');
+    const dtStart = getIcsValue(text, 'DTSTART');
+    const dtEnd   = getIcsValue(text, 'DTEND');
+    const location = getIcsValue(text, 'LOCATION');
+    const description = getIcsValue(text, 'DESCRIPTION');
+    const url = getIcsValue(text, 'URL') || extractFirstUrl(description);
+
+    if (summary) document.getElementById('title').value = summary;
+    if (dtStart) document.getElementById('start').value = parseIcsDateToDatetimeLocal(dtStart);
+    if (dtEnd) document.getElementById('end').value = parseIcsDateToDatetimeLocal(dtEnd);
+    if (location) document.getElementById('location').value = location;
+    if (url) document.getElementById('link').value = url;
+    if (description) document.getElementById('notes').value = description.replace(/\\n/g, '\n');
+  });
+  </script>
+
+</body>
+</html>

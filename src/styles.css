@@ -1,1 +1,170 @@
-/* You can add global styles to this file, and also import other style files */
+    *,
+    *::before,
+    *::after {
+    box-sizing: border-box;
+    }
+
+    iframe {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: 0;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden; 
+    }
+
+    body.page-bg {
+        background-image: url("/images/vaporwave_background.jpg");
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+    }
+
+    .content-wrap {
+        width: min(900px, 96vw);
+        margin: 12px auto;
+        padding: 12px;
+        background: rgba(223,223,255,0.85);
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(193,28,132,0.3);
+        overflow-x: hidden;
+    }
+
+    table.content-wrap {
+        width: 96vw !important;
+        max-width: 900px;
+        margin: 12px auto;
+        border-collapse: collapse;
+        background:#DFDFFF;
+    }
+
+    td.content-cell {
+        padding: 12px;
+        background:#DFDFFF;
+    }
+
+    img, iframe {
+        max-width: 100% !important;
+    }
+
+    img { height: auto; }
+
+    iframe.beehiiv-embed {
+        width: 100% !important;
+        max-width: 488px; 
+        display: block;
+        box-shadow: none !important;
+        border: none !important;
+        background: transparent !important;
+        margin: 0;
+    }
+
+    .iframe-center {
+    display: flex;
+    justify-content: center; 
+    width: 100%;
+    }
+
+    a, p, li, td, div {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .retro-footer {
+        text-align: center;
+        color: #f0f0ff;
+        text-shadow: 0 0 6px rgba(193,28,132,0.6);
+        font-size: 0.9em;
+        margin-top: 40px;
+        opacity: 0.8;
+    }
+
+    a:link {
+    color: blue;
+    }
+
+    a:visited {
+    color: blue;
+    }
+
+    a:hover {
+    color: #00e5ff; /* optional hover color */
+    }
+
+    a:active {
+    color: blue;
+    }
+
+
+.site-header {
+  max-width: 900px;
+  margin: 16px auto;
+  padding: 18px;
+
+  background: linear-gradient(135deg, #dfdfff, #dfdfff);
+  border-radius: 14px;
+  border: 3px solid #C11C84;
+
+  box-shadow:
+    0 0 12px rgba(193,28,132,0.15),
+    0 0 24px rgba(0,229,255,0.1);
+
+  text-align: center;
+}
+
+.site-title {
+  font-size: 2em;
+  font-weight: bold;
+  color: #C11C84;
+  text-shadow:
+    0 0 6px rgba(193,28,132,0.25),
+    0 0 14px rgba(193,28,132,0.15);
+}
+
+.site-tagline {
+  font-size: 0.9em;
+  color: #4a3fcf;
+  margin-bottom: 14px;
+}
+
+.nav-menu {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  min-width: 110px;
+
+  background: linear-gradient(135deg, #00e5ff, #05d8f0);
+  border-radius: 10px;
+
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+
+  box-shadow: 0 0 6px rgba(0,229,255,0.5);
+}
+
+
+.nav-btn:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 10px rgba(193,28,132,0.3),
+    0 0 18px rgba(193,28,132,0.2);
+}
+
+@media (max-width: 600px) {
+  .nav-btn {
+    min-width: 45%;
+    text-align: center;
+  }
+}

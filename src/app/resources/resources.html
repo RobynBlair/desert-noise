@@ -1,0 +1,20 @@
+<div class="resources-container">
+  @for (section of resources; track section.title) {
+    <section class="resource-section">
+      <h2>{{ section.title }}</h2>
+      <ul>
+        @for (link of section.links; track link.href) {
+          <li>
+            <a 
+              [href]="link.href" 
+              target="_blank" 
+              rel="noopener noreferrer"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>
